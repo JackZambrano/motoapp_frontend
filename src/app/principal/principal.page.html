@@ -1,0 +1,52 @@
+<ion-content class="ion-padding auth-content">
+
+  <div class="auth-container">
+    <!-- Logo / Nombre de la app -->
+    <div class="logo-container">
+      <h1 class="app-name">Trici_Amiga</h1>
+    </div>
+
+    <!-- Título y subtítulo -->
+    <div class="title-container">
+      <p class="section-subtitle">
+        Introduce tu correo electrónico para registrarte en esta aplicación
+      </p>
+    </div>
+
+    <!-- Input de correo -->
+    <ion-item class="email-input">
+      <ion-input placeholder="email@domain.com" type="email"></ion-input>
+    </ion-item>
+
+    <!-- Botones principales -->
+    <div class="main-buttons">
+      <ion-button expand="block" color="primary" (click)="IniciarSesion()">Continuar </ion-button>
+      <ion-button expand="block" color="light" fill="solid" (click)="RegisterUser()">Crear cuenta</ion-button>
+    </div>
+
+    <!-- Separador -->
+    <div class="separator">
+      <span>o</span>
+    </div>
+
+    <!-- Botones sociales -->
+    <div class="social-buttons">
+      <ion-button expand="block" color="dark" (click)="loginWithGoogle()">
+        <ion-icon name="logo-google" slot="start"></ion-icon>
+        Continua con Google
+      </ion-button>
+
+      <ion-button expand="block" color="dark" (click)="loginWithApple()">
+        <ion-icon name="logo-apple" slot="start"></ion-icon>
+        Continua con Apple
+      </ion-button>
+    </div>
+
+    <!-- Texto legal -->
+    <p class="legal-text">
+      Al hacer clic en continuar, acepta nuestros 
+      <a href="#">Términos de servicio</a> y <a href="#">Política de privacidad</a>.
+    </p>
+  </div>
+
+</ion-content>

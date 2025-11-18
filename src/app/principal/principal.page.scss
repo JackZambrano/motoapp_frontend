@@ -1,0 +1,170 @@
+.auth-content {
+  --background: #ffffff;
+}
+
+.auth-container {
+  max-width: 400px;
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+// Logo / Nombre de la app
+.logo-container {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.app-name {
+  font-size: 32px;
+  font-weight: 600;
+  margin: 0;
+  color: #000000;
+}
+
+// Título y subtítulo
+.title-container {
+  margin-bottom: 24px;
+}
+.section-subtitle {
+  font-size: 14px;
+  text-align: center;
+  color: #666666;
+  margin: 0;
+  line-height: 1.5;
+  padding: 0 10px;
+}
+
+// Input de correo
+.email-input {
+  --background: #f5f5f5;
+  --border-radius: 8px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --inner-padding-end: 0;
+  --highlight-background: transparent;
+  --border-width: 0;
+  --inner-border-width: 0;
+  margin-bottom: 16px;
+  border-radius: 8px;
+
+  ion-input {
+    --placeholder-color: #999999;
+    --placeholder-opacity: 1;
+    --color: #000000;
+  }
+}
+
+// Botones principales
+.main-buttons {
+  margin-bottom: 24px;
+
+  ion-button {
+    --border-radius: 8px;
+    --box-shadow: none;
+    height: 48px;
+    margin-bottom: 12px;
+    font-weight: 500;
+    text-transform: none;
+    font-size: 15px;
+
+    &:first-child {
+      --background: #000000;
+      --background-hover: #333333;
+      --background-activated: #1a1a1a;
+    }
+
+    &:last-child {
+      --background: transparent;
+      --background-hover: #f5f5f5;
+      --background-activated: #e8e8e8;
+      --color: #000000;
+      --border-color: #000000;
+      --border-width: 2px;
+      --border-style: solid;
+    }
+  }
+}
+
+// Separador
+.separator {
+  text-align: center;
+  margin: 24px 0;
+  position: relative;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #dddddd;
+  }
+  
+  span {
+    padding: 0 16px;
+    color: #999999;
+    font-size: 14px;
+    background: #ffffff;
+  }
+}
+
+// Botones sociales
+.social-buttons {
+  margin-bottom: 24px;
+
+  ion-button {
+    --border-radius: 8px;
+    --box-shadow: none;
+    --background: #ffffff;
+    --background-hover: #f9f9f9;
+    --background-activated: #f0f0f0;
+    --color: #000000;
+    --border-color: #dddddd;
+    --border-width: 1px;
+    --border-style: solid;
+    height: 48px;
+    margin-bottom: 12px;
+    font-weight: 400;
+    text-transform: none;
+    font-size: 15px;
+
+    ion-icon {
+      font-size: 20px;
+      margin-right: 8px;
+    }
+  }
+}
+
+// Texto legal
+.legal-text {
+  font-size: 12px;
+  text-align: center;
+  color: #666666;
+  margin: 0;
+  line-height: 1.6;
+  padding: 0 20px;
+  
+  a {
+    color: #000000;
+    text-decoration: underline;
+    font-weight: 500;
+  }
+}
+
+// Responsive
+@media (max-height: 700px) {
+  .auth-container {
+    justify-content: flex-start;
+    padding-top: 40px;
+  }
+
+  .logo-container {
+    margin-bottom: 40px;
+  }
+}
