@@ -1,0 +1,102 @@
+.map-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+google-map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+}
+
+/* Recuadro inferior pegado y con fondo celeste claro */
+.bottom-card {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  box-sizing: border-box;
+  margin: 0;
+  max-width: 100vw;
+  transform: none;
+  z-index: 999;
+  touch-action: none;
+  -ms-touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
+  background: #b8faff;
+  border-top-left-radius: 25px;
+  border-top-right-radius: 25px;
+  padding: 25px 20px 25px;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+/* Título */
+ion-card-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #000;
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+/* Ítems sin líneas divisorias ni fondo */
+ion-item {
+  --background: transparent;
+  --min-height: 40px;
+  --inner-padding-end: 0;
+  --border-color: transparent;
+  --highlight-color-focused: transparent;
+  --color: #000;
+  margin-bottom: 8px;
+}
+
+/* Radios estilo Google Forms */
+ion-radio {
+  width: 20px;
+  height: 20px;
+  margin-right: 12px;
+  --color: #5f6368;
+  --color-checked: #000;
+}
+
+ion-radio::part(container) {
+  border-radius: 50%;
+  border: 2px solid #5f6368;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+}
+
+ion-radio.radio-checked::part(container) {
+  border-color: #000;
+}
+
+ion-radio::part(mark) {
+  border-radius: 50%;
+  background: #000;
+  width: 10px;
+  height: 10px;
+  transition: transform 0.2s ease-in-out;
+  transform: scale(0);
+}
+
+ion-radio.radio-checked::part(mark) {
+  transform: scale(1);
+}
+
+/* Botón negro centrado */
+.continue-btn {
+  --background: #000;
+  --color: #fff;
+  border-radius: 12px;
+  margin-top: 20px;
+  font-weight: 500;
+  height: 45px;
+}

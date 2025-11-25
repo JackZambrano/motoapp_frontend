@@ -1,0 +1,43 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/principal"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Registro</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-input [(ngModel)]="Name" placeholder="Nombre"></ion-input>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-input [(ngModel)]="Email" type="email" placeholder="Correo"></ion-input>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-input [(ngModel)]="Phone" type="phone" placeholder="Nùmero telefònico"></ion-input>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-input [(ngModel)]="Password" type="password" placeholder="Contraseña"></ion-input>
+      </ion-item>
+
+      <ion-item lines="none">
+        <ion-input [(ngModel)]="ConfirmPassword" type="password" placeholder="Confirmar Contraseña"></ion-input>
+      </ion-item>
+
+      <ion-button expand="block" color="light" (click)="Register()">Registrarse</ion-button>
+
+      <ion-text color="medium">
+        <p class="ion-text-center">
+          ¿Ya tienes cuenta?
+          <a routerLink="/login">Inicia sesión</a>
+        </p>
+      </ion-text>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

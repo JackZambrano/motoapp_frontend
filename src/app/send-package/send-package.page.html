@@ -1,0 +1,55 @@
+<ion-content [scrollY]="false">
+  <div class="map-container">
+    <!-- Botón de regreso flotante -->
+    <ion-button fill="clear" class="back-button-floating" (click)="goBack()">
+      <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+    </ion-button>
+
+
+    <ion-card class="bottom-card" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+      <div class="header-section">
+        <ion-card-title>¿lugar de partida?</ion-card-title>
+        <ion-button fill="clear" (click)="godestination()" class="destinations-btn">
+          Destinos creados
+        </ion-button>
+      </div>
+
+      <ion-card-content>
+        <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+          <ion-input placeholder="Inicio..."></ion-input>
+        </ion-item>
+
+        <ion-label class="label-text bold-label">¿Hacia donde va tu paquete?</ion-label>
+
+        <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+          <ion-input placeholder="Destino..."></ion-input>
+        </ion-item>
+
+        <ion-label class="label-text bold-label">valor a ofrecer</ion-label>
+
+        <div class="value-selector">
+          <button class="arrow-btn-custom" (pointerdown)="$event.stopPropagation()" (click)="decreaseValue(); $event.stopPropagation()" aria-label="Disminuir oferta">
+            <span class="unicode-arrow" aria-hidden="true">▼</span>
+          </button>
+
+          <div class="value-display">
+            <span class="currency">$</span>
+            <span class="amount">{{ offerValue.toFixed(2) }}</span>
+          </div>
+
+          <button class="arrow-btn-custom" (pointerdown)="$event.stopPropagation()" (click)="increaseValue(); $event.stopPropagation()" aria-label="Aumentar oferta">
+            <span class="unicode-arrow" aria-hidden="true">▲</span>
+          </button>
+        </div>
+
+        <ion-button expand="block" class="continue-btn">
+          ¿Todo listo?
+        </ion-button>
+
+        <p class="info-text">
+          una vez presiones el boton, se procederá a buscar el conductor mas cercano a tu ubicación
+        </p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

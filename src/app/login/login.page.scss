@@ -1,0 +1,71 @@
+ion-header {
+  ion-toolbar {
+    ion-back-button {
+      --color: #000000;
+    }
+  }
+}
+
+// Contenido con fondo blanco
+ion-content {
+  --background: #ffffff;
+}
+
+ion-card {
+  margin-top: 20px;
+  --background: #ffffff;
+}
+
+ion-card-content {
+  padding: 16px;
+}
+
+// Textbox transparentes con borde gris
+ion-item {
+  --background: transparent;
+  --border-color: #cccccc;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: 8px;
+  --padding-start: 12px;
+  --inner-padding-end: 12px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  border: 1px solid #cccccc;
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+
+  ion-input {
+    --color: #000000;
+    --placeholder-color: #999999;
+    --placeholder-opacity: 1;
+    font-size: 14px;
+  }
+}
+
+// Botón negro con texto blanco
+ion-button {
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  --background: #000000;
+  --background-hover: #333333;
+  --background-activated: #1a1a1a;
+  --color: #ffffff;
+  height: 42px;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+// Texto de registro
+.ion-text-center {
+  margin-top: 16px;
+  font-size: 14px;
+
+  a {
+    color: var(--ion-color-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+}
