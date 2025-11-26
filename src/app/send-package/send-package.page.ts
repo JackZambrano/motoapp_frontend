@@ -35,11 +35,11 @@ export class SendPackagePage  {
   }
 
   godestination() {
-    this.router.navigate(['/createddestinations']);
+    this.router.navigate(['/created-destination']);
   }
 
   goBack() {
-    this.router.navigate(['/homepage']);
+    this.router.navigate(['/requests']);
   }
 
 }

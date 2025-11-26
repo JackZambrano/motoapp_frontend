@@ -39,6 +39,6 @@ direccion: string = '';
   
 
   goBack() {
-    this.router.navigate(['/createddestinations']);
+    this.router.navigate(['/created-destination']);
   }
 }
