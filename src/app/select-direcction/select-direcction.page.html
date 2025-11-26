@@ -1,13 +1,17 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>SelectDirecction</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">SelectDirecction</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <!-- Botón de retroceso -->
+  <ion-button fill="clear" class="back-button-floating" (click)="goBack()">
+      <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+    </ion-button>
+
+  <!-- Botón Listo fijo en la parte inferior -->
+  <div class="footer">
+    <ion-button 
+      expand="block" 
+      class="listo-btn"
+      (click)="listo()"
+    >
+      Listo
+    </ion-button>
+  </div>
 </ion-content>

@@ -1,13 +1,41 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>RenameAddress</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <div class="back-button" (click)="goBack()">
+    <ion-icon name="arrow-back-outline"></ion-icon>
+  </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">RenameAddress</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="container">
+    <!-- Input Dirección con botón Cambiar -->
+    <div class="direccion-row">
+      <ion-input 
+        [(ngModel)]="direccion" 
+        placeholder="Direccion"
+        class="direccion-input"
+      ></ion-input>
+      <ion-button class="cambiar-btn" (click)="cambiarDireccion()">
+        Cambiar
+      </ion-button>
+    </div>
+
+    <!-- Título -->
+    <h2 class="titulo">Renombra tu destino personal</h2>
+
+    <!-- Input Destino Personal -->
+    <ion-input 
+      [(ngModel)]="destinoPersonal" 
+      placeholder="Ej: casa tía"
+      class="destino-input"
+    ></ion-input>
+  </div>
+
+  <!-- Botón Continuar fijo abajo -->
+  <div class="footer">
+    <ion-button 
+      expand="block" 
+      class="continuar-btn"
+      (click)="continuar()"
+      [disabled]="!destinoPersonal?.trim()"
+    >
+      Continuar
+    </ion-button>
+  </div>
 </ion-content>
