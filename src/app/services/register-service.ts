@@ -10,6 +10,6 @@ export class RegisterService {
 
   constructor() {}
 Register(data :any){
-    return this.http.post('http://localhost:3000/api/Register',data);
+    return this.http.post('http://localhost:3000/api/usuarios/register',data);
   }
 }

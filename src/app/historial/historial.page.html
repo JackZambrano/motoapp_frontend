@@ -1,0 +1,70 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Mis Viajes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" color="light">
+
+  <ion-card class="ganancias-card">
+    <ion-card-content>
+      <div class="ganancia-info">
+        <p>Ganancias Totales</p>
+        <h1>${{ totalGanado | number:'1.2-2' }}</h1>
+      </div>
+      <ion-icon name="wallet-outline" class="wallet-icon"></ion-icon>
+    </ion-card-content>
+  </ion-card>
+
+  <h3 class="section-title">Historial Reciente</h3>
+
+  <div *ngIf="cargando" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando viajes...</p>
+  </div>
+
+  <div *ngIf="!cargando && viajes.length === 0" class="empty-state">
+    <ion-icon name="calendar-outline"></ion-icon>
+    <p>Aún no has realizado viajes.</p>
+  </div>
+
+  <ion-list *ngIf="!cargando && viajes.length > 0">
+    <ion-card *ngFor="let viaje of viajes" class="trip-card">
+      <ion-item lines="none" class="trip-header">
+        <ion-label>
+          <h2>{{ viaje.createdAt | date:'dd MMM yyyy' }}</h2>
+          <p>{{ viaje.createdAt | date:'shortTime' }}</p>
+        </ion-label>
+        <ion-badge slot="end" color="success" mode="ios">Finalizado</ion-badge>
+      </ion-item>
+
+      <ion-card-content>
+        <div class="route-line">
+          <ion-icon name="location-outline" color="primary"></ion-icon>
+          <span>{{ viaje.origen }}</span>
+        </div>
+        <div class="connector"></div>
+        <div class="route-line">
+          <ion-icon name="location-outline" color="danger"></ion-icon>
+          <span>{{ viaje.destino }}</span>
+        </div>
+
+        <div class="trip-footer">
+          <div class="passenger">
+            <ion-icon name="person-outline"></ion-icon>
+            <span>{{ viaje.cliente?.Usuario || 'Pasajero' }}</span>
+          </div>
+          <div class="price">
+            ${{ viaje.precio }}
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </ion-list>
+
+</ion-content>

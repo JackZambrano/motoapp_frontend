@@ -1,0 +1,17 @@
+ion-tab-bar {
+  --background: #1e1e1e; /* Fondo oscuro tipo gris/negro */
+  --border: 0;
+  height: 60px;
+  padding-bottom: 5px;
+}
+
+ion-tab-button {
+  --color: #888888; /* Color de iconos inactivos (gris) */
+  --color-selected: #2dd36f; /* VERDE INTENSO al seleccionar (como en la foto) */
+  
+  ion-label {
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 3px;
+  }
+}

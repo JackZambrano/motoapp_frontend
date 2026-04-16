@@ -1,0 +1,56 @@
+<ion-content [scrollY]="false">
+  
+  <div class="map-background">
+    <img src="https://i.imgur.com/Gj3HzE3.png" alt="Mapa">
+    <div class="car-marker">
+      <ion-icon name="car-sport-outline"></ion-icon>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <div class="drag-handle"></div>
+
+    <div class="trip-info">
+      <div class="user-row">
+        <ion-avatar>
+           <img src="https://ionicframework.com/docs/img/demos/avatar.svg" />
+        </ion-avatar>
+        <div class="user-text">
+          <h2>{{ soyConductor ? 'Pasajero' : 'Tu Conductor' }}</h2>
+          <p>
+            <span class="badge">{{ viaje?.tipo | uppercase }}</span> 
+            Precio: <strong>${{ viaje?.precio }}</strong>
+          </p>
+        </div>
+        <ion-button fill="outline" shape="round">
+          <ion-icon name="call-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="route-summary">
+        <p><strong>Destino:</strong> {{ viaje?.destino }}</p>
+      </div>
+    </div>
+
+    <div class="action-area">
+      
+      <div *ngIf="soyConductor">
+        <ion-button 
+          expand="block" 
+          size="large" 
+          [color]="botonColor" 
+          (click)="avanzarEstado()">
+          {{ botonTexto }}
+        </ion-button>
+      </div>
+
+      <div *ngIf="!soyConductor" class="passenger-status">
+        <ion-progress-bar type="indeterminate" color="primary"></ion-progress-bar>
+        <h3>{{ estadoTexto }}</h3>
+        <p>Espera a que el conductor actualice el estado.</p>
+      </div>
+
+    </div>
+
+  </div>
+</ion-content>

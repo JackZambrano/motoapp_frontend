@@ -1,14 +1,12 @@
 <ion-content [scrollY]="false">
   <div class="map-container">
-    <!-- Botón de regreso flotante -->
     <ion-button fill="clear" class="back-button-floating" (click)="goBack()">
       <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
     </ion-button>
 
-
     <ion-card class="bottom-card" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
       <div class="header-section">
-        <ion-card-title>¿lugar de partida?</ion-card-title>
+        <ion-card-title>¿Lugar de partida?</ion-card-title>
         <ion-button fill="clear" (click)="godestination()" class="destinations-btn">
           Destinos creados
         </ion-button>
@@ -16,16 +14,21 @@
 
       <ion-card-content>
         <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
-          <ion-input placeholder="Inicio..."></ion-input>
+          <ion-input placeholder="Inicio..." [(ngModel)]="origin"></ion-input>
         </ion-item>
 
-        <ion-label class="label-text bold-label">¿Hacia donde va tu paquete?</ion-label>
+        <ion-label class="label-text bold-label">¿Hacia dónde va tu paquete?</ion-label>
 
         <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
-          <ion-input placeholder="Destino..."></ion-input>
+          <ion-input placeholder="Destino..." [(ngModel)]="destination"></ion-input>
         </ion-item>
 
-        <ion-label class="label-text bold-label">valor a ofrecer</ion-label>
+        <ion-label class="label-text bold-label">¿Quién recibe el paquete?</ion-label>
+        
+        <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+          <ion-input placeholder="Nombre de la persona..." [(ngModel)]="receiverName"></ion-input>
+        </ion-item>
+        <ion-label class="label-text bold-label">Valor a ofrecer</ion-label>
 
         <div class="value-selector">
           <button class="arrow-btn-custom" (pointerdown)="$event.stopPropagation()" (click)="decreaseValue(); $event.stopPropagation()" aria-label="Disminuir oferta">
@@ -42,12 +45,12 @@
           </button>
         </div>
 
-        <ion-button expand="block" class="continue-btn">
+        <ion-button expand="block" class="continue-btn" (click)="createRequest()">
           ¿Todo listo?
         </ion-button>
 
         <p class="info-text">
-          una vez presiones el boton, se procederá a buscar el conductor mas cercano a tu ubicación
+          Una vez presiones el botón, se procederá a buscar el conductor más cercano.
         </p>
       </ion-card-content>
     </ion-card>

@@ -1,0 +1,57 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="dark">
+    <ion-title>Solicitudes Recientes</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content color="light">
+
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="feed-container">
+    
+    <div *ngIf="viajesDisponibles.length === 0" class="empty-state">
+      <p>No hay viajes pendientes por ahora... 😴</p>
+    </div>
+
+    <ion-card *ngFor="let viaje of viajesDisponibles" class="trip-card">
+      
+      <div class="card-header">
+        <div class="service-icon" [class.package-mode]="viaje.tipo === 'encomienda'">
+          <ion-icon [name]="viaje.tipo === 'encomienda' ? 'cube-outline' : 'person-outline'"></ion-icon>
+        </div>
+        
+        <div class="header-info">
+          <h2 class="price">${{ viaje.precio }}</h2>
+          <span class="service-type">
+            {{ viaje.tipo === 'encomienda' ? '📦 Encomienda' : '🚶 Viaje Personal' }}
+          </span>
+        </div>
+        
+        <ion-button size="small" (click)="verDetalle(viaje)">
+          VER
+        </ion-button>
+      </div>
+
+      <ion-card-content>
+        <div class="route-item">
+          <ion-icon name="location-outline" color="success"></ion-icon>
+          <p><strong>Desde:</strong> {{ viaje.origen }}</p>
+        </div>
+        
+        <div class="route-line"></div> <div class="route-item">
+          <ion-icon name="location-outline" color="danger"></ion-icon>
+          <p><strong>Hasta:</strong> {{ viaje.destino }}</p>
+        </div>
+
+        <div *ngIf="viaje.tipo === 'encomienda'" class="package-detail">
+          <p>ℹ️ {{ viaje.descripcion_paquete }}</p>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+</ion-content>

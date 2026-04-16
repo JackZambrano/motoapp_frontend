@@ -1,0 +1,51 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Buscando Conductores...</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding content-bg">
+
+  <div class="radar-container" *ngIf="ofertas.length === 0">
+    <div class="radar-circle"></div>
+    <div class="radar-icon">
+      <ion-icon name="car-sport-outline"></ion-icon>
+    </div>
+    <p>Notificando a conductores cercanos...</p>
+    <ion-spinner name="dots" color="primary"></ion-spinner>
+  </div>
+
+  <div class="offers-list" *ngIf="ofertas.length > 0">
+    <h3 class="list-title">¡Tienes {{ ofertas.length }} ofertas!</h3>
+
+    <ion-card *ngFor="let oferta of ofertas" class="offer-card">
+      <ion-item lines="none">
+        
+        <ion-avatar slot="start">
+          <div class="driver-avatar-placeholder">
+            <ion-icon name="person-circle-outline"></ion-icon>
+          </div>
+        </ion-avatar>
+
+        <ion-label>
+          <h2>{{ oferta.conductor?.Usuario || 'Conductor' }}</h2>
+          <p>
+            <ion-icon name="star" color="warning"></ion-icon> 4.8
+            • Chevrolet Spark
+          </p>
+        </ion-label>
+
+        <div slot="end" class="price-tag">
+          ${{ oferta.precio_oferta }}
+        </div>
+      </ion-item>
+
+      <div class="action-buttons">
+        <ion-button expand="block" color="success" (click)="aceptarConductor(oferta)">
+          ACEPTAR <ion-icon name="checkmark-circle-outline" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-card>
+  </div>
+
+</ion-content>
