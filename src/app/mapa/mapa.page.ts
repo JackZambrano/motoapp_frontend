@@ -17,6 +17,9 @@ export class MapaPage implements AfterViewInit {
   map: any;
   destination = '';
   currentLocation: { lat: number; lng: number } | null = null;
+  referencePoint: { lat: number; lng: number } | null = null;
+  destinationMarker: any;
+  directionsRenderer: any;
 
   async ngAfterViewInit() {
     try {
@@ -90,6 +93,49 @@ export class MapaPage implements AfterViewInit {
       map: this.map,
       title: 'Mi ubicación actual'
     });
+
+    this.directionsRenderer = new google.maps.DirectionsRenderer({
+      map: this.map,
+      suppressMarkers: true,
+      preserveViewport: false,
+    });
+
+    this.map.addListener('click', (event: any) => {
+      this.setReferencePoint({
+        lat: event.latLng.lat(),
+        lng: event.latLng.lng(),
+      });
+    });
+  }
+
+  setReferencePoint(coords: { lat: number; lng: number }) {
+    this.referencePoint = coords;
+
+    if (this.destinationMarker) {
+      this.destinationMarker.setMap(null);
+    }
+
+    this.destinationMarker = new google.maps.Marker({
+      position: coords,
+      map: this.map,
+      title: 'Punto de referencia',
+      icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+    });
+
+    this.map.panTo(coords);
+  }
+
+  clearReferencePoint() {
+    this.referencePoint = null;
+
+    if (this.destinationMarker) {
+      this.destinationMarker.setMap(null);
+      this.destinationMarker = null;
+    }
+
+    if (this.directionsRenderer) {
+      this.directionsRenderer.setDirections({ routes: [] });
+    }
   }
 
   drawRoute() {
@@ -98,30 +144,51 @@ export class MapaPage implements AfterViewInit {
       return;
     }
 
-    if (!this.destination) {
-      console.warn('Por favor ingresa un destino');
+    const origin = new google.maps.LatLng(
+      (this.currentLocation || { lat: -2.170998, lng: -79.922359 }).lat,
+      (this.currentLocation || { lat: -2.170998, lng: -79.922359 }).lng
+    );
+
+    const destination = this.referencePoint
+      ? new google.maps.LatLng(this.referencePoint.lat, this.referencePoint.lng)
+      : this.destination.trim();
+
+    if (!destination) {
+      console.warn('Por favor selecciona un punto de referencia o ingresa un destino');
       return;
     }
 
-    const origin = this.currentLocation || { lat: -2.170998, lng: -79.922359 };
-    const directionsService = new google.maps.DirectionsService();
-    const directionsRenderer = new google.maps.DirectionsRenderer({
-      map: this.map,
-    });
+    if (!this.directionsRenderer) {
+      this.directionsRenderer = new google.maps.DirectionsRenderer({
+        map: this.map,
+        suppressMarkers: true,
+        preserveViewport: false,
+      });
+    }
 
-    directionsService.route(
-      {
-        origin,
-        destination: this.destination,
-        travelMode: google.maps.TravelMode.DRIVING,
-      },
-      (result: any, status: any) => {
-        if (status === 'OK') {
-          directionsRenderer.setDirections(result);
-        } else {
-          console.error('Error calculando ruta:', status);
+    this.directionsRenderer.setMap(this.map);
+    this.directionsRenderer.setDirections({ routes: [] });
+
+    const request: any = {
+      origin,
+      destination,
+      travelMode: google.maps.TravelMode.DRIVING,
+    };
+
+    const directionsService = new google.maps.DirectionsService();
+    directionsService.route(request, (result: any, status: any) => {
+      if (status === 'OK') {
+        this.directionsRenderer.setDirections(result);
+
+        const bounds = new google.maps.LatLngBounds();
+        bounds.extend(origin);
+        if (this.referencePoint) {
+          bounds.extend(new google.maps.LatLng(this.referencePoint.lat, this.referencePoint.lng));
         }
+        this.map.fitBounds(bounds);
+      } else {
+        console.error('Error calculando ruta:', status);
       }
-    );
+    });
   }
 }
