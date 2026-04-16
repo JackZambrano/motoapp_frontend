@@ -1,0 +1,20 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mapa</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Buscador tipo Uber -->
+  <ion-item>
+    <ion-input id="destino" placeholder="¿A dónde vas?" [(ngModel)]="destination"></ion-input>
+  </ion-item>
+
+  <!-- Botón para trazar ruta -->
+  <ion-button expand="block" (click)="drawRoute()">
+    Calcular ruta
+  </ion-button>
+
+  <!-- Contenedor del mapa -->
+  <div id="map"></div>
+</ion-content>

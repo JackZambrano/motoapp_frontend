@@ -119,6 +119,10 @@ export const routes: Routes = [
     path: '',
     redirectTo: 'principal',
     pathMatch: 'full',
+  },  {
+    path: 'mapa',
+    loadComponent: () => import('./mapa/mapa.page').then( m => m.MapaPage)
   },
+
   
 ];
