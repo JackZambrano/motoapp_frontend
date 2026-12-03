@@ -15,7 +15,7 @@
 
     <!-- Input de correo -->
     <ion-item class="email-input">
-      <ion-input placeholder="email@domain.com" type="email"></ion-input>
+      <ion-input placeholder="email@domain.com" type="email" [(ngModel)]="email" autocomplete="email"></ion-input>
     </ion-item>
 
     <!-- Botones principales -->
@@ -31,15 +31,9 @@
 
     <!-- Botones sociales -->
     <div class="social-buttons">
-      <ion-button expand="block" color="dark" (click)="loginWithGoogle()">
-        <ion-icon name="logo-google" slot="start"></ion-icon>
-        Continua con Google
-      </ion-button>
+      <div #googleButton></div>
+      <p *ngIf="avisoGoogle" role="alert">{{ avisoGoogle }}</p>
 
-      <ion-button expand="block" color="dark" (click)="loginWithApple()">
-        <ion-icon name="logo-apple" slot="start"></ion-icon>
-        Continua con Apple
-      </ion-button>
     </div>
 
     <!-- Texto legal -->

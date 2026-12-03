@@ -23,12 +23,16 @@
         <ion-input
           name="password"
           [(ngModel)]="password"
-          type="password"
+          [type]="mostrarPassword ? 'text' : 'password'"
           placeholder="Contraseña">
         </ion-input>
+        <ion-button slot="end" fill="clear" type="button" (click)="mostrarPassword = !mostrarPassword" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="mostrarPassword">
+          {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
+        </ion-button>
       </ion-item>
 
       <ion-button expand="block" color="light" (click)="Login()">Entrar</ion-button>
+      <ion-button expand="block" fill="clear" (click)="recuperarContrasena()">¿Olvidaste tu contraseña?</ion-button>
 
       <ion-text color="medium">
         <p class="ion-text-center">

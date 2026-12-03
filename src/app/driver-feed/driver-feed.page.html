@@ -11,11 +11,21 @@
   </ion-refresher>
 
   <div class="feed-container">
+    <ion-item>
+      <ion-toggle [checked]="disponibilidad.disponible" [disabled]="disponibilidad.ocupado" (ionChange)="disponibilidad.cambiar($event.detail.checked)">Disponible para recibir servicios</ion-toggle>
+    </ion-item>
+    <p *ngIf="disponibilidad.disponible">Tu ubicación se comparte mientras la aplicación está abierta.</p>
+    <p *ngIf="disponibilidad.aviso" role="status">{{ disponibilidad.aviso }}</p>
+    <ion-button expand="block" fill="outline" (click)="verificarSiGane()">Revisar servicio asignado</ion-button>
     
-    <div *ngIf="viajesDisponibles.length === 0" class="empty-state">
+    <div *ngIf="!disponibilidad.disponible" class="empty-state">
+      <p>Activa tu disponibilidad para recibir solicitudes.</p>
+    </div>
+    <div *ngIf="disponibilidad.disponible && viajesDisponibles.length === 0" class="empty-state">
       <p>No hay viajes pendientes por ahora... 😴</p>
     </div>
 
+    <ng-container *ngIf="disponibilidad.disponible">
     <ion-card *ngFor="let viaje of viajesDisponibles" class="trip-card">
       
       <div class="card-header">
@@ -36,6 +46,7 @@
       </div>
 
       <ion-card-content>
+        <p *ngIf="viaje.oferta_propia">Negociación: {{ viaje.oferta_propia.estado === 'sin_acuerdo' ? 'sin acuerdo' : (viaje.oferta_propia.estado === 'pendiente' ? 'pendiente' : viaje.oferta_propia.estado) }}</p>
         <div class="route-item">
           <ion-icon name="location-outline" color="success"></ion-icon>
           <p><strong>Desde:</strong> {{ viaje.origen }}</p>
@@ -52,6 +63,7 @@
 
       </ion-card-content>
     </ion-card>
+    </ng-container>
 
   </div>
 </ion-content>

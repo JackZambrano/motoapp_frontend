@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule, AlertController } from '@ionic/angular';
 import { RegisterService } from '../services/register-service';
-import { HttpClientModule } from '@angular/common/http';
+import { AuthService } from '../services/auth-service';
 @Component({
   selector: 'app-register',
   templateUrl: './register.page.html',
@@ -13,8 +13,7 @@ import { HttpClientModule } from '@angular/common/http';
   imports: [CommonModule,
     FormsModule,
     IonicModule,
-    RouterLink,
-    HttpClientModule]
+    RouterLink]
 })
 
 export class RegisterPage {
@@ -27,7 +26,8 @@ export class RegisterPage {
   constructor(
     private router: Router,
     private alertController: AlertController,
-    private registerService: RegisterService
+    private registerService: RegisterService,
+    private auth: AuthService
   ) {}
 
   onContinue() {
@@ -70,8 +70,13 @@ export class RegisterPage {
 
   // Llamar al servicio de registro
   this.registerService.Register(userData).subscribe({
-    next: async (response) => {
-      console.log('Usuario registrado:', response);
+    next: async (response: any) => {
+      // El registro devuelve token: se guarda la sesión para no obligar
+      // al usuario a iniciar sesión otra vez.
+      if (response?.token && response?.data) {
+        this.auth.guardarSesion(response.token, response.data);
+      }
+
       await this.showAlert('¡Éxito!', 'Usuario registrado correctamente');
       this.router.navigate(['/requests']);
     },

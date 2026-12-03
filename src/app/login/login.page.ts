@@ -4,79 +4,101 @@ import { RouterLink, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LoginService } from '../services/login-service';
-import { HttpClientModule } from '@angular/common/http';
+import { AuthService } from '../services/auth-service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, FormsModule, RouterLink, HttpClientModule]
+  imports: [IonicModule, CommonModule, FormsModule, RouterLink],
 })
 export class LoginPage {
 
   email = '';
   password = '';
+  mostrarPassword = false;
 
   constructor(
     private router: Router,
     private loginService: LoginService,
-    private alertController: AlertController
-  ) {}
+    private auth: AuthService,
+    private alertController: AlertController,
+    private http: HttpClient,
+  ) {
+    const email = this.router.getCurrentNavigation()?.extras.state?.['email'] ?? history.state?.email;
+    if (typeof email === 'string') this.email = email;
+  }
 
   async showAlert(header: string, message: string) {
     const alert = await this.alertController.create({
       header,
       message,
-      buttons: ['OK']
+      buttons: ['OK'],
     });
     await alert.present();
   }
 
-  async Login() {
-    console.log('Email:', this.email);
-    console.log('Password:', this.password);
+  async recuperarContrasena() {
+    const alert = await this.alertController.create({
+      header: 'Recuperar contraseña',
+      message: 'Te enviaremos un enlace si existe una cuenta con este correo.',
+      inputs: [{ name: 'email', type: 'email', value: this.email, placeholder: 'Correo electrónico' }],
+      buttons: [{ text: 'Cancelar', role: 'cancel' }, { text: 'Enviar enlace', role: 'confirm' }],
+    });
+    await alert.present();
+    const resultado = await alert.onDidDismiss();
+    if (resultado.role !== 'confirm') return;
+    try {
+      const respuesta: any = await firstValueFrom(this.http.post(`${environment.apiUrl}/usuarios/recuperar-contrasena`, { email: resultado.data?.values?.email }));
+      await this.showAlert('Revisa tu correo', respuesta.message);
+    } catch (error: any) {
+      await this.showAlert('No se pudo enviar', error?.error?.message || 'Comprueba tu conexión e inténtalo nuevamente.');
+    }
+  }
 
+  async Login() {
     if (!this.email || !this.password) {
       await this.showAlert('Error', 'Por favor ingresa correo y contraseña');
       return;
     }
 
     this.loginService.Login(this.email, this.password).subscribe({
-      next: async (res: any) => { 
-        console.log('Inicio de sesión exitoso ✅', res);
-        
-        // 1. GUARDAR EN LA MOCHILA
-        const usuarioData = res.usuario || res; 
-        localStorage.setItem('usuario_actual', JSON.stringify(usuarioData));
+      next: async (res: any) => {
+        const usuario = res.usuario;
+        const token = res.token;
+
+        if (!token || !usuario) {
+          await this.showAlert('Error', 'La respuesta del servidor no es válida');
+          return;
+        }
+
+        this.auth.guardarSesion(token, usuario);
 
         await this.showAlert('¡Éxito!', 'Has iniciado sesión correctamente');
 
-        // --- 2. REDIRECCIÓN INTELIGENTE SEGÚN ROL ---
-        const rolUsuario = usuarioData.rol; 
-
-        // 🚕 CAMINO 1: CONDUCTOR
-        if (rolUsuario === 'conductor') {
-          console.log('Redirigiendo a modo Conductor 🚕');
-          // Recuerda usar la ruta de los Tabs que creamos
-          this.router.navigate(['/driver/feed']); 
-
-        // 🛡️ CAMINO 2: ADMIN (¡NUEVO!)
-        } else if (rolUsuario === 'admin') {
-          console.log('Redirigiendo a modo Admin 🛡️');
-          // Lo mandamos al perfil para que vea su botón secreto
-          this.router.navigate(['/admin']); 
-
-        // 🚶 CAMINO 3: PASAJERO (Cualquier otro)
-        } else {
-          console.log('Redirigiendo a modo Pasajero 🚶');
-          this.router.navigate(['/requests']); // O '/principal' según prefieras
+        // El panel administrativo web aún no existe: los roles de gestión
+        // no tienen una zona en la aplicación móvil.
+        if (usuario.rol === 'administrador' || usuario.rol === 'superadministrador') {
+          await this.showAlert(
+            'Panel administrativo',
+            'La gestión de empresas y conductores se realizará desde el panel web, que está pendiente de desarrollo.',
+          );
+          this.router.navigate(['/principal']);
+          return;
         }
+
+        this.router.navigate([this.auth.rutaInicio()]);
       },
       error: async (err) => {
-        console.error('Error en el inicio de sesión ❌', err);
-        await this.showAlert('Error', 'Credenciales incorrectas');
-      }
+        console.error('Error en el inicio de sesión', err);
+
+        const mensaje = err?.error?.message ?? 'No se pudo iniciar sesión';
+        await this.showAlert('Error', mensaje);
+      },
     });
   }
 }

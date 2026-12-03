@@ -1,33 +1,50 @@
-<ion-header>
-
-</ion-header>
-
-<ion-content>
+<ion-content [scrollY]="false">
   <div class="map-container">
+    <div #mapa class="mapa" aria-label="Mapa de Tosagua"></div>
+    <p *ngIf="errorMapa" class="map-error" role="status">{{ errorMapa }}</p>
+    <div *ngIf="viajeActivo || errorServicioActivo" class="servicio-activo" role="status">
+      <ng-container *ngIf="viajeActivo">
+        <p>Tienes un servicio en curso hacia {{ viajeActivo.destino }}.</p>
+        <ion-button size="small" (click)="retomarServicio()">Retomar servicio</ion-button>
+      </ng-container>
+      <ng-container *ngIf="errorServicioActivo">
+        <p>{{ errorServicioActivo }}</p>
+        <ion-button size="small" fill="clear" (click)="consultarServicioActivo()">Reintentar</ion-button>
+      </ng-container>
+    </div>
 
+    <div *ngIf="solicitudesPendientes.length && !servicioActivo && !mostrandoOpciones" class="solicitudes-flotantes">
+      <ion-button size="small" (click)="mostrandoSolicitudes = !mostrandoSolicitudes" [attr.aria-expanded]="mostrandoSolicitudes">
+        Solicitudes vigentes ({{ solicitudesPendientes.length }}) <span *ngIf="ofertasPendientes"> · {{ ofertasPendientes }} {{ ofertasPendientes === 1 ? 'oferta' : 'ofertas' }}</span>
+      </ion-button>
+      <ion-card *ngIf="mostrandoSolicitudes">
+        <ion-card-header><ion-card-title>Solicitudes vigentes</ion-card-title></ion-card-header>
+        <ion-card-content>
+          <ion-item button *ngFor="let solicitud of solicitudesPendientes" (click)="retomarSolicitud(solicitud)">
+            <ion-label class="ion-text-wrap"><strong>{{ solicitud.tipo === 'encomienda' ? 'Encomienda' : 'Viaje' }}</strong><p>{{ solicitud.origen }} → {{ solicitud.destino }}</p><p>Ver ofertas</p></ion-label>
+          </ion-item>
+        </ion-card-content>
+      </ion-card>
+    </div>
 
-  <ion-card class="bottom-card" (pointerdown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()" (pointermove)="$event.stopPropagation()" (pointerup)="$event.stopPropagation()">
+    <ion-button *ngIf="!mostrandoOpciones && !servicioActivo" class="solicitar-btn" (click)="mostrandoOpciones = true">
+      Solicitar servicio
+    </ion-button>
+
+    <ion-card *ngIf="mostrandoOpciones" class="bottom-card">
       <ion-card-header>
-        <ion-card-title>¿Qué tienes pensado para hoy?</ion-card-title>
+        <ion-card-title>¿Qué necesitas?</ion-card-title>
       </ion-card-header>
-
       <ion-card-content>
         <ion-radio-group [(ngModel)]="selectedOption">
-          <ion-item>
-            <ion-radio slot="start" value="paquete"></ion-radio>
-            <ion-label>Enviar un paquete</ion-label>
-          </ion-item>
-
-          <ion-item>
-            <ion-radio slot="start" value="personal"></ion-radio>
-            <ion-label>Viaje personal</ion-label>
-          </ion-item>
+          <ion-item><ion-radio value="personal" labelPlacement="end" justify="start">Viaje personal</ion-radio></ion-item>
+          <ion-item><ion-radio value="paquete" labelPlacement="end" justify="start">Enviar una encomienda</ion-radio></ion-item>
         </ion-radio-group>
-
-        <ion-button expand="block" class="continue-btn" (click)="continuar()">
-          Continuar
-        </ion-button>
+        <ion-button expand="block" class="continue-btn" [disabled]="!selectedOption" (click)="continuar()">Continuar</ion-button>
+        <ion-button expand="block" fill="clear" (click)="mostrandoOpciones = false">Volver al mapa</ion-button>
       </ion-card-content>
     </ion-card>
+    <app-personal-trip *ngIf="servicioActivo === 'personal'" [integrado]="true" (volver)="servicioActivo = ''; mostrandoOpciones = true"></app-personal-trip>
+    <app-send-package *ngIf="servicioActivo === 'paquete'" [integrado]="true" (volver)="servicioActivo = ''; mostrandoOpciones = true"></app-send-package>
   </div>
 </ion-content>

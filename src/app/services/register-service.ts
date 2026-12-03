@@ -1,15 +1,17 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject} from '@angular/core';
-HttpClient
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../environments/environment';
+
 @Injectable({
   providedIn: 'root',
 })
 export class RegisterService {
-  private apiUrl = 'http://localhost:3000/api';
-    private http = inject(HttpClient);
+  private apiUrl = environment.apiUrl;
+  private http = inject(HttpClient);
 
   constructor() {}
-Register(data :any){
-    return this.http.post('http://localhost:3000/api/usuarios/register',data);
+
+  Register(data: any) {
+    return this.http.post(`${this.apiUrl}/usuarios/Register`, data);
   }
 }

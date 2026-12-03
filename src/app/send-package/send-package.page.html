@@ -1,10 +1,10 @@
-<ion-content [scrollY]="false">
+<div class="form-content" [class.integrado]="integrado">
   <div class="map-container">
     <ion-button fill="clear" class="back-button-floating" (click)="goBack()">
       <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
     </ion-button>
 
-    <ion-card class="bottom-card" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+    <ion-card appKeyboardCard class="bottom-card" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
       <div class="header-section">
         <ion-card-title>¿Lugar de partida?</ion-card-title>
         <ion-button fill="clear" (click)="godestination()" class="destinations-btn">
@@ -13,21 +13,25 @@
       </div>
 
       <ion-card-content>
-        <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
-          <ion-input placeholder="Inicio..." [(ngModel)]="origin"></ion-input>
-        </ion-item>
+        <ion-item *ngIf="destinos.length"><ion-select label="Origen guardado" placeholder="Seleccionar" (ionChange)="seleccionarDestino($event.detail.value, 'origen')"><ion-select-option *ngFor="let item of destinos" [value]="item.id">{{ item.nombre }}</ion-select-option></ion-select></ion-item>
+        <app-buscador-lugar [valor]="origin" placeholder="Inicio..." [permitirUbicacion]="true" (cambio)="cambiarLugar($event, 'origen')" (elegido)="elegirLugar($event, 'origen')"></app-buscador-lugar>
+        <ion-item class="input-item"><ion-input label="Referencia de partida (opcional)" labelPlacement="stacked" placeholder="Ej. frente a la farmacia" [(ngModel)]="referenciaOrigen" maxlength="255"></ion-input></ion-item>
 
         <ion-label class="label-text bold-label">¿Hacia dónde va tu paquete?</ion-label>
+        <ion-item *ngIf="destinos.length"><ion-select label="Destino guardado" placeholder="Seleccionar" (ionChange)="seleccionarDestino($event.detail.value, 'destino')"><ion-select-option *ngFor="let item of destinos" [value]="item.id">{{ item.nombre }}</ion-select-option></ion-select></ion-item>
 
-        <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
-          <ion-input placeholder="Destino..." [(ngModel)]="destination"></ion-input>
-        </ion-item>
+        <app-buscador-lugar [valor]="destination" placeholder="Destino..." (cambio)="cambiarLugar($event, 'destino')" (elegido)="elegirLugar($event, 'destino')"></app-buscador-lugar>
+        <ion-item class="input-item"><ion-input label="Referencia de destino (opcional)" labelPlacement="stacked" placeholder="Ej. junto al parque" [(ngModel)]="referenciaDestino" maxlength="255"></ion-input></ion-item>
 
         <ion-label class="label-text bold-label">¿Quién recibe el paquete?</ion-label>
         
         <ion-item class="input-item" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
           <ion-input placeholder="Nombre de la persona..." [(ngModel)]="receiverName"></ion-input>
         </ion-item>
+        <ion-item class="input-item"><ion-input label="Contacto del destinatario" labelPlacement="stacked" type="tel" [(ngModel)]="receiverContact"></ion-input></ion-item>
+        <ion-item class="input-item"><ion-input label="Descripción del paquete" labelPlacement="stacked" [(ngModel)]="description"></ion-input></ion-item>
+        <ion-item class="input-item"><ion-input label="Tipo de objeto" labelPlacement="stacked" [(ngModel)]="objectType"></ion-input></ion-item>
+        <ion-item class="input-item"><ion-input label="Tamaño aproximado" labelPlacement="stacked" [(ngModel)]="size"></ion-input></ion-item>
         <ion-label class="label-text bold-label">Valor a ofrecer</ion-label>
 
         <div class="value-selector">
@@ -45,7 +49,7 @@
           </button>
         </div>
 
-        <ion-button expand="block" class="continue-btn" (click)="createRequest()">
+        <ion-button expand="block" class="continue-btn" [disabled]="enviando" (click)="createRequest()">
           ¿Todo listo?
         </ion-button>
 
@@ -55,4 +59,4 @@
       </ion-card-content>
     </ion-card>
   </div>
-</ion-content>
+</div>
