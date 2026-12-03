@@ -1,22 +1,14 @@
-<ion-content>
-  <div class="header-buttons">
-    <ion-button fill="clear" (click)="goBack()">
-      <ion-icon name="arrow-back-outline"></ion-icon>
-    </ion-button>
-    <ion-button fill="clear"(click)="addDestination()">
-      <ion-icon name="person-add-outline"></ion-icon>
-    </ion-button>
-  </div>
-
-  <div class="empty-state-container">
-    <div class="empty-message">
-      <p>No tienes ningún destinos creados</p>
-    </div>
-  </div>
-
-  <div class="button-container">
-    <ion-button expand="block" shape="round" (click)="continuar()">
-      Continuar
-    </ion-button>
-  </div>
+<ion-header><ion-toolbar><ion-buttons slot="start"><ion-button (click)="goBack()">Volver</ion-button></ion-buttons><ion-title>Destinos guardados</ion-title></ion-toolbar></ion-header>
+<ion-content class="ion-padding">
+  <app-location-picker *ngIf="mostrandoEditor" [destino]="destinoEditando" (confirmado)="guardar($event)" (cancelar)="mostrandoEditor = false"></app-location-picker>
+  <ion-button *ngIf="!mostrandoEditor" expand="block" (click)="editar()">Añadir destino</ion-button>
+  <ion-spinner *ngIf="cargando"></ion-spinner>
+  <p *ngIf="!cargando && destinos.length === 0">Aún no tienes destinos guardados.</p>
+  <ion-list *ngIf="!mostrandoEditor">
+    <ion-item *ngFor="let destino of destinos">
+      <ion-label class="ion-text-wrap"><h2>{{ destino.nombre }}</h2><p>{{ destino.direccion }}</p><p>{{ destino.latitud }}, {{ destino.longitud }}</p></ion-label>
+      <ion-button slot="end" fill="clear" (click)="editar(destino)">Editar</ion-button>
+      <ion-button slot="end" fill="clear" color="danger" (click)="eliminar(destino)">Eliminar</ion-button>
+    </ion-item>
+  </ion-list>
 </ion-content>

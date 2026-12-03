@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { RequestsService } from './../services/requests-service';
+import { DisponibilidadService } from '../services/disponibilidad.service';
 import { addIcons } from 'ionicons';
 import { personOutline, cubeOutline, locationOutline, cashOutline } from 'ionicons/icons';
 
@@ -18,25 +19,31 @@ export class DriverFeedPage implements OnInit, OnDestroy {
   // 1. AQUÍ DEFINIMOS EL NOMBRE (requestsService)
   private requestsService = inject(RequestsService);
   private router = inject(Router);
+  disponibilidad = inject(DisponibilidadService);
   
   viajesDisponibles: any[] = [];
   intervaloValidacion: any; 
+  private consultandoActivo = false;
+  private navegandoAlServicio = false;
 
   constructor() {
     addIcons({ personOutline, cubeOutline, locationOutline, cashOutline });
   }
 
   ngOnInit() {
+    this.disponibilidad.cargar();
     this.cargarViajes();
+    this.iniciarVigilancia();
   }
 
   ionViewWillEnter() {
     this.cargarViajes();
-    this.iniciarVigilancia(); 
+    this.navegandoAlServicio = false;
+    this.iniciarVigilancia();
   }
 
   ionViewWillLeave() {
-    this.detenerVigilancia();
+    // La pestaña puede conservarse en memoria; el intervalo comprueba la ruta visible.
   }
 
   ngOnDestroy() {
@@ -45,9 +52,9 @@ export class DriverFeedPage implements OnInit, OnDestroy {
 
   iniciarVigilancia() {
     this.detenerVigilancia(); 
-    
     this.intervaloValidacion = setInterval(() => {
-      this.verificarSiGane();
+      if (!this.enSolicitudes()) return;
+      this.cargarViajes();
     }, 3000);
   }
 
@@ -56,6 +63,7 @@ export class DriverFeedPage implements OnInit, OnDestroy {
   }
 
   verificarSiGane() {
+    if (!this.enSolicitudes() || this.consultandoActivo || this.navegandoAlServicio) return;
     // 1. OBTENER ID REAL DEL CONDUCTOR
     const usuarioString = localStorage.getItem('usuario_actual');
     if (!usuarioString) return; 
@@ -63,11 +71,13 @@ export class DriverFeedPage implements OnInit, OnDestroy {
     const conductor = JSON.parse(usuarioString);
 
     // 2. USAR EL NOMBRE CORRECTO AQUÍ (requestsService)
+    this.consultandoActivo = true;
     this.requestsService.verificarViajeActivo(conductor.id).subscribe({
       next: (res: any) => {
-        if (res.activo) {
+        this.consultandoActivo = false;
+        if (res.activo && this.enSolicitudes() && !this.navegandoAlServicio) {
+          this.navegandoAlServicio = true;
           console.log('¡GANASTE UN VIAJE!', res.viaje);
-          this.detenerVigilancia(); 
           
           this.router.navigate(['/trip-in-progress'], {
             state: { 
@@ -77,15 +87,24 @@ export class DriverFeedPage implements OnInit, OnDestroy {
           });
         }
       },
-      error: (err) => console.log('Esperando resultados...', err.status)
+      error: (err) => { this.consultandoActivo = false; console.log('Esperando resultados...', err.status); }
     });
   }
 
+  private enSolicitudes() {
+    return this.router.url.split('?')[0].replace(/\/$/, '') === '/driver/feed';
+  }
+
   cargarViajes(event?: any) {
+    if (!this.disponibilidad.disponible) {
+      this.viajesDisponibles = [];
+      if (event) event.target.complete();
+      return;
+    }
     // USAR EL NOMBRE CORRECTO AQUÍ TAMBIÉN
     this.requestsService.obtenerPendientes().subscribe({
       next: (data: any) => {
-        this.viajesDisponibles = data;
+        this.viajesDisponibles = this.disponibilidad.disponible ? data : [];
         if (event) event.target.complete();
       },
       error: (err) => {

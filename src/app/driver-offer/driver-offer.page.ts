@@ -25,9 +25,19 @@ export class DriverOfferPage implements OnInit {
 
   // Datos del viaje
   viaje: any = null;
-  
+
   // Oferta del conductor
   miOferta: number = 0;
+  enviando = false;
+
+  get respuestaPendiente(): boolean {
+    const oferta = this.viaje?.oferta_propia;
+    return !!oferta && oferta.estado === 'pendiente' && oferta.respuesta_del_pasajero;
+  }
+
+  get puedeOfertar(): boolean {
+    return !this.viaje?.oferta_propia || this.respuestaPendiente;
+  }
 
   constructor() {
     // 2. REGISTRAMOS TODOS LOS ICONOS
@@ -38,10 +48,10 @@ export class DriverOfferPage implements OnInit {
     const navigation = this.router.getCurrentNavigation();
     if (navigation?.extras.state) {
       this.viaje = navigation.extras.state['viaje'];
-      
+
       // Iniciamos con el precio sugerido
       if (this.viaje) {
-        this.miOferta = parseFloat(this.viaje.precio);
+        this.miOferta = parseFloat(this.respuestaPendiente ? this.viaje.oferta_propia.precio : this.viaje.precio);
       }
     }
   }
@@ -51,47 +61,62 @@ export class DriverOfferPage implements OnInit {
   }
 
   bajarPrecio() {
-    if (this.miOferta > 0.25) {
+    if (this.miOferta > 0.75) {
       this.miOferta = parseFloat((this.miOferta - 0.25).toFixed(2));
     }
   }
 
- enviarOferta() {
-  if (!this.viaje) return;
-
-  // 1. SACAMOS AL CONDUCTOR REAL
-  const usuarioString = localStorage.getItem('usuario_actual');
-  
-  if (!usuarioString) {
-    this.presentToast('Error: Sesión caducada', 'danger');
-    return; // O redirigir al login
+  aceptarPrecioInicial() {
+    if (!this.viaje || this.viaje.oferta_propia) return;
+    this.enviarOferta(Number(this.viaje.precio));
   }
 
-  const conductor = JSON.parse(usuarioString);
+  enviarOferta(precio: number = this.miOferta) {
+    if (!this.viaje || !this.puedeOfertar || this.enviando) return;
 
-  const datosOferta = {
-    solicitud_id: this.viaje.id,
-    
-    // ❌ ANTES: conductor_id: 2
-    // ✅ AHORA: Usamos el ID real
-    conductor_id: conductor.id, 
-    
-    precio: this.miOferta
-  };
+    // El backend identifica al conductor por el token de sesión,
+    // así que no se envía el id del conductor desde aquí.
+    const datosOferta = {
+      solicitud_id: this.viaje.id,
+      precio
+    };
 
-  console.log('Enviando oferta real...', datosOferta);
+    console.log('Enviando oferta...', datosOferta);
 
-  this.requestsService.crearOferta(datosOferta).subscribe({
-    next: (res) => {
-      this.presentToast('¡Oferta enviada al pasajero!', 'success');
-      this.navCtrl.back(); 
-    },
-    error: (err) => {
-      console.error(err);
-      this.presentToast('Error al enviar oferta: ' + err.message, 'danger');
-    }
-  });
-}
+    this.enviando = true;
+    this.requestsService.crearOferta(datosOferta).subscribe({
+      next: () => {
+        this.enviando = false;
+        this.presentToast(Number(precio) === Number(this.viaje.precio) ? 'Aceptaste la tarifa. Espera que el pasajero confirme.' : '¡Oferta enviada al pasajero!', 'success');
+        this.navCtrl.back();
+      },
+      error: (err) => {
+        this.enviando = false;
+        console.error(err);
+        const mensaje = err?.error?.message ?? 'No se pudo enviar la oferta';
+        this.presentToast('Error: ' + mensaje, 'danger');
+      }
+    });
+  }
+
+  aceptarRespuesta() {
+    if (!this.respuestaPendiente) return;
+    this.requestsService.aceptarContraoferta(this.viaje.oferta_propia.id).subscribe({
+      next: () => {
+        this.presentToast('Contraoferta aceptada', 'success');
+        this.router.navigate(['/driver/feed']);
+      },
+      error: (err) => this.presentToast(err.error?.message || 'No se pudo aceptar', 'danger'),
+    });
+  }
+
+  rechazarRespuesta() {
+    if (!this.respuestaPendiente) return;
+    this.requestsService.rechazarOferta(this.viaje.oferta_propia.id).subscribe({
+      next: () => { this.presentToast('Negociación cerrada', 'success'); this.navCtrl.back(); },
+      error: (err) => this.presentToast(err.error?.message || 'No se pudo rechazar', 'danger'),
+    });
+  }
 
   async presentToast(msg: string, color: string) {
     const toast = await this.toastController.create({

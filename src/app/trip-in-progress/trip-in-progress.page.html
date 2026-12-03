@@ -1,13 +1,18 @@
 <ion-content [scrollY]="false">
   
   <div class="map-background">
-    <img src="https://i.imgur.com/Gj3HzE3.png" alt="Mapa">
-    <div class="car-marker">
-      <ion-icon name="car-sport-outline"></ion-icon>
-    </div>
+    <div #mapa class="mapa" aria-label="Mapa del servicio"></div>
+    <p *ngIf="avisoMapa" class="aviso-mapa" role="status">{{ avisoMapa }}</p>
+    <p *ngIf="avisoRuta" class="aviso-mapa" role="status">{{ avisoRuta }}</p>
+    <p *ngIf="avisoUbicacion && !finalizado" class="aviso-ubicacion" role="status">{{ avisoUbicacion }}</p>
   </div>
 
-  <div class="control-panel">
+  <div *ngIf="cargandoViaje || errorRecuperacion" class="control-panel panel-finalizado" role="status">
+    <p>{{ cargandoViaje ? 'Recuperando servicio...' : errorRecuperacion }}</p>
+    <ion-button *ngIf="errorRecuperacion" (click)="recuperarViaje()">Reintentar</ion-button>
+    <ion-button *ngIf="errorRecuperacion" fill="clear" (click)="volverSegunRol()">Volver al inicio</ion-button>
+  </div>
+  <div *ngIf="viaje && !errorRecuperacion" class="control-panel" [class.panel-finalizado]="finalizado">
     <div class="drag-handle"></div>
 
     <div class="trip-info">
@@ -22,13 +27,21 @@
             Precio: <strong>${{ viaje?.precio }}</strong>
           </p>
         </div>
-        <ion-button fill="outline" shape="round">
+        <ion-button *ngIf="!finalizado && telefonoContacto" fill="outline" shape="round" [href]="'tel:' + telefonoContacto" [attr.aria-label]="soyConductor ? 'Llamar al pasajero' : 'Llamar al conductor'">
           <ion-icon name="call-outline"></ion-icon>
         </ion-button>
       </div>
 
       <div class="route-summary">
+        <p><strong>Partida:</strong> {{ viaje?.origen }}</p>
+        <p *ngIf="viaje?.referencia_origen"><strong>Referencia de partida:</strong> {{ viaje.referencia_origen }}</p>
         <p><strong>Destino:</strong> {{ viaje?.destino }}</p>
+        <p *ngIf="viaje?.referencia_destino"><strong>Referencia de destino:</strong> {{ viaje.referencia_destino }}</p>
+        <div *ngIf="viaje?.tipo === 'encomienda' && viaje?.encomienda">
+          <p><strong>Paquete:</strong> {{ viaje.encomienda.descripcion }} · {{ viaje.encomienda.tipo_objeto }} · {{ viaje.encomienda.tamano }}</p>
+          <p><strong>Destinatario:</strong> {{ viaje.encomienda.destinatario }} · {{ viaje.encomienda.contacto_destinatario }}</p>
+          <p *ngIf="viaje.encomienda.observaciones"><strong>Observaciones:</strong> {{ viaje.encomienda.observaciones }}</p>
+        </div>
       </div>
     </div>
 
@@ -39,15 +52,30 @@
           expand="block" 
           size="large" 
           [color]="botonColor" 
+          [disabled]="procesando"
           (click)="avanzarEstado()">
           {{ botonTexto }}
         </ion-button>
       </div>
 
-      <div *ngIf="!soyConductor" class="passenger-status">
+      <div *ngIf="!soyConductor && !finalizado" class="passenger-status">
+        <p *ngIf="errorEstadoViaje" role="status">No se pudo actualizar el estado. Comprueba tu conexión; seguiremos intentando.</p>
         <ion-progress-bar type="indeterminate" color="primary"></ion-progress-bar>
         <h3>{{ estadoTexto }}</h3>
         <p>Espera a que el conductor actualice el estado.</p>
+      </div>
+      <p *ngIf="!finalizado && !telefonoContacto" role="status">Teléfono de contacto no disponible.</p>
+      <div *ngIf="!soyConductor && finalizado" class="passenger-status">
+        <h3>¡Servicio finalizado!</h3>
+        <p>¿Cómo fue tu experiencia con el conductor?</p>
+        <ion-item>
+          <ion-select label="Calificación" placeholder="Selecciona de 1 a 5" [(ngModel)]="puntuacion">
+            <ion-select-option *ngFor="let punto of [1, 2, 3, 4, 5]" [value]="punto">{{ punto }} {{ punto === 1 ? 'estrella' : 'estrellas' }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item><ion-textarea label="Comentario (opcional)" labelPlacement="stacked" [(ngModel)]="comentario" maxlength="500"></ion-textarea></ion-item>
+        <ion-button expand="block" [disabled]="!puntuacion || calificando" (click)="calificar()">Enviar calificación</ion-button>
+        <ion-button expand="block" fill="clear" [disabled]="calificando" (click)="irAlInicio()">Ir al inicio</ion-button>
       </div>
 
     </div>

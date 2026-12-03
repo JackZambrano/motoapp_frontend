@@ -15,7 +15,12 @@
 <ion-content class="ion-padding">
 
   <div class="avatar-section">
-    <ion-icon name="person-circle-outline" size="large" style="font-size: 100px; color: var(--ion-color-medium);"></ion-icon>
+    <img *ngIf="fotoUrl && usuario.rol === 'pasajero'; else avatarPorDefecto" [src]="fotoUrl" class="foto-perfil" alt="Tu foto de perfil">
+    <ng-template #avatarPorDefecto><ion-icon name="person-circle-outline" size="large" style="font-size: 100px; color: var(--ion-color-medium);"></ion-icon></ng-template>
+    <div *ngIf="usuario.rol === 'pasajero'">
+      <input #archivoFoto type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="seleccionarFoto($event)">
+      <ion-button fill="clear" size="small" [disabled]="guardandoFoto" (click)="advertirCambioFoto(archivoFoto)">{{ guardandoFoto ? 'Guardando...' : 'Cambiar foto' }}</ion-button>
+    </div>
     <h2>{{ usuario.nombre || usuario.Usuario }}</h2>
     <p class="rol-badge">{{ usuario.rol | uppercase }}</p>
   </div>

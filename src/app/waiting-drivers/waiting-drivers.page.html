@@ -1,17 +1,21 @@
 <ion-header class="ion-no-border">
   <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-button (click)="volverAlMapa()">Volver al mapa</ion-button></ion-buttons>
     <ion-title>Buscando Conductores...</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding content-bg">
+  <ion-text *ngIf="errorConexionOfertas || errorConexionEstado" color="danger" role="status">
+    <p>No se pudo actualizar la solicitud. Revisa tu conexión; seguiremos intentando.</p>
+  </ion-text>
 
   <div class="radar-container" *ngIf="ofertas.length === 0">
     <div class="radar-circle"></div>
     <div class="radar-icon">
       <ion-icon name="car-sport-outline"></ion-icon>
     </div>
-    <p>Notificando a conductores cercanos...</p>
+    <p>{{ respuestasPendientes ? 'Esperando respuesta a tu contraoferta...' : 'Esperando ofertas de conductores...' }}</p>
     <ion-spinner name="dots" color="primary"></ion-spinner>
   </div>
 
@@ -29,10 +33,7 @@
 
         <ion-label>
           <h2>{{ oferta.conductor?.Usuario || 'Conductor' }}</h2>
-          <p>
-            <ion-icon name="star" color="warning"></ion-icon> 4.8
-            • Chevrolet Spark
-          </p>
+          <p>{{ oferta.tipo === 'oferta' ? 'Aceptó tu tarifa' : 'Contraoferta' }} · ronda {{ oferta.numero_ronda }}</p>
         </ion-label>
 
         <div slot="end" class="price-tag">
@@ -44,8 +45,12 @@
         <ion-button expand="block" color="success" (click)="aceptarConductor(oferta)">
           ACEPTAR <ion-icon name="checkmark-circle-outline" slot="end"></ion-icon>
         </ion-button>
+        <ion-button *ngIf="oferta.tipo === 'contraoferta' && oferta.numero_ronda < 2" expand="block" fill="outline" (click)="contraofertar(oferta)">CONTRAOFERTAR</ion-button>
+        <ion-button expand="block" fill="clear" color="danger" (click)="rechazar(oferta)">RECHAZAR</ion-button>
       </div>
     </ion-card>
   </div>
+
+  <ion-button expand="block" fill="outline" color="danger" [disabled]="cancelando" (click)="cancelarSolicitud()">Cancelar solicitud</ion-button>
 
 </ion-content>

@@ -1,0 +1,18 @@
+<ion-header><ion-toolbar color="primary"><ion-buttons slot="start"><ion-button (click)="volver()">Volver</ion-button></ion-buttons><ion-title>Mis servicios</ion-title></ion-toolbar></ion-header>
+<ion-content class="ion-padding">
+  <ion-spinner *ngIf="cargando"></ion-spinner>
+  <p *ngIf="!cargando && !viajes.length">Aún no tienes servicios finalizados.</p>
+  <ion-card *ngFor="let viaje of viajes">
+    <ion-card-header><ion-card-title>{{ viaje.tipo === 'encomienda' ? 'Encomienda' : 'Viaje' }}</ion-card-title><ion-card-subtitle>{{ viaje.fecha_finalizacion | date:'medium' }}</ion-card-subtitle></ion-card-header>
+    <ion-card-content>
+      <p><strong>Origen:</strong> {{ viaje.origen }}</p><p><strong>Destino:</strong> {{ viaje.destino }}</p>
+      <p><strong>Conductor:</strong> {{ viaje.conductor_info?.Usuario || 'No disponible' }}</p><p><strong>Tarifa:</strong> ${{ viaje.precio }}</p>
+      <div *ngIf="viaje.calificacion"><p>Tu calificación: {{ viaje.calificacion.puntuacion }}/5</p><p *ngIf="viaje.calificacion.comentario">{{ viaje.calificacion.comentario }}</p></div>
+      <div *ngIf="!viaje.calificacion">
+        <ion-item><ion-select label="Calificación" placeholder="Seleccionar" [(ngModel)]="puntuaciones[viaje.id]"><ion-select-option *ngFor="let punto of [1,2,3,4,5]" [value]="punto">{{ punto }} / 5</ion-select-option></ion-select></ion-item>
+        <ion-item><ion-textarea label="Comentario (opcional)" labelPlacement="stacked" maxlength="2000" [(ngModel)]="comentarios[viaje.id]"></ion-textarea></ion-item>
+        <ion-button expand="block" [disabled]="!puntuaciones[viaje.id] || guardando !== null" (click)="calificar(viaje)">Calificar conductor</ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

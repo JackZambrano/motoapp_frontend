@@ -40,16 +40,22 @@
     </div>
 
     <div class="negotiation-area">
-      <p>Tu contraoferta:</p>
+      <p *ngIf="respuestaPendiente">El pasajero propone: ${{ viaje.oferta_propia.precio }}</p>
+      <p *ngIf="viaje.oferta_propia && !respuestaPendiente">{{ viaje.oferta_propia.estado === 'pendiente' ? 'Esperando respuesta del pasajero' : 'Negociación cerrada' }}</p>
+      <ion-button *ngIf="respuestaPendiente" expand="block" color="success" [disabled]="enviando" (click)="aceptarRespuesta()">ACEPTAR PROPUESTA</ion-button>
+      <ion-button *ngIf="respuestaPendiente" expand="block" fill="clear" color="danger" (click)="rechazarRespuesta()">RECHAZAR PROPUESTA</ion-button>
+      <ion-button *ngIf="!viaje.oferta_propia" expand="block" color="success" [disabled]="enviando" (click)="aceptarPrecioInicial()">ACEPTAR TARIFA ${{ viaje.precio }}</ion-button>
+      <p *ngIf="!viaje.oferta_propia">El pasajero deberá confirmar tu aceptación.</p>
+      <p *ngIf="puedeOfertar">O propone otra tarifa:</p>
       
-      <div class="price-control">
+      <div *ngIf="puedeOfertar" class="price-control">
         <ion-button fill="outline" (click)="bajarPrecio()">-</ion-button>
         <div class="big-price">${{ miOferta.toFixed(2) }}</div>
         <ion-button fill="outline" (click)="subirPrecio()">+</ion-button>
       </div>
 
-      <ion-button expand="block" class="offer-btn" (click)="enviarOferta()">
-        ENVIAR OFERTA
+      <ion-button *ngIf="puedeOfertar" expand="block" class="offer-btn" [disabled]="enviando" (click)="enviarOferta()">
+        ENVIAR PROPUESTA
       </ion-button>
     </div>
 
